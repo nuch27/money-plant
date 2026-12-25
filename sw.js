@@ -1,4 +1,4 @@
-const C='v6';
+const C='v8';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','config.js','manifest.webmanifest',...['app','auth','firestore'].map(n=>`https://www.gstatic.com/firebasejs/11.10.0/firebase-${n}.js`)])))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||![location.host,'www.gstatic.com'].includes(u.host))return;
