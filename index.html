@@ -136,19 +136,20 @@ function render(){ if(!uid)return;
 const seen=()=>{const m=new Map();tx.slice().sort((a,b)=>b.ts-a.ts).forEach(t=>t.note&&!m.has(t.note)&&m.set(t.note,t));return [...m.values()]};
 const PAL=['#FFF0BF','#FFE0C2','#FFD6CC','#F9D5D8','#EBD5F0','#D9CCF5','#D5DCFA','#C4E9F2','#CDEFE2','#CFEBB8'];
 const drop=(k,list,cur,act,bg)=>`<div class="ddw"><button data-a="dd" data-v="${k}" style="background:${bg};font-weight:600;padding:0 16px">${list[cur]} ▾</button>${F.dd===k?`<div class="menu">${list.map((t,i)=>btn(act,i,t,i===cur)).join('')}</div>`:''}</div>`;
-const lastOf=id=>{const t=tx.filter(t=>t.cat===id).sort((a,b)=>b.ts-a.ts)[0];return t?`<div class="card row" data-a="last" data-v="${t.id}" role="button" style="background:#F6F7F4;cursor:pointer;font-size:13px"><small>ล่าสุด</small><span class="grow">${esc(t.note||cat(id).name)} · ${th(t.date,{day:'numeric',month:'short'})}</span><b>฿${num(t.amt)}</b></div>`:''};
+const savedOf=id=>{const m=new Map();tx.filter(t=>t.cat===id&&t.note).sort((a,b)=>b.ts-a.ts).forEach(t=>m.has(t.note)||m.set(t.note,t));
+ return [...m.values()].slice(0,10).map(t=>`<button data-a="last" data-v="${t.id}" style="text-align:left;padding:0 16px;background:#F6F7F4;font-size:14px">${esc(t.note)}</button>`).join('')};
 function form(anim){
  const y=$('.sheet')?.scrollTop, all=cats().filter(c=>c.type===F.type&&!c.hidden), pages=Math.ceil((all.length+1)/8); F.pg=Math.max(0,Math.min(F.pg||0,pages-1));
  const cells=all.slice(F.pg*8,F.pg*8+8).map(c=>`<div class="cell"><button data-a="cat" data-v="${c.id}" data-cat="${c.id}" class="${F.cat===c.id?'sel':''}">${icon(c,48)}${esc(c.name)}</button>${F.ec===c.id?`<button class="x" data-a="hide" data-v="${c.id}" aria-label="ลบหมวด">×</button>`:''}</div>`).join('');
  modal.className='';
  modal.innerHTML=`<div class="sheet ${anim?'in':''}"><div class="row">${drop('a',['รายจ่าย','รายได้'],F.type,'ftype','#A8D584')}${drop('b',WAY,F.way,'way','#C4E9F2')}<span class="grow"></span>${btn('close','','×')}</div>
  <input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="฿0" value="${F.amt}" style="text-align:center">
- ${lastOf(F.cat)}
  <div class="cats">${cells}${F.pg===pages-1?`<div class="cell"><button data-a="new"><span class="dash">+</span>เพิ่มหมวด</button></div>`:''}</div>
  ${pages>1?`<div class="row" style="justify-content:center">${Array.from({length:pages},(_,i)=>`<button data-a="pg" data-v="${i}" aria-label="หน้า ${i+1}" style="background:none">${i===F.pg?'●':'○'}</button>`).join('')}</div>`:''}
  ${F.ec?`<div class="row"><input id="ename" class="grow" value="${esc(cat(F.ec).name)}" maxlength="30">${btn('rename','','ตกลง',1)}</div>`:''}
  <input id="note" placeholder="โน้ต (ไม่ใส่ก็ได้)" value="${esc(F.note)}"><div id="sugg" class="row" style="flex-wrap:wrap"></div>
- <button class="pri" data-a="save">บันทึก</button></div><img class="hang ${anim?'':'still'}" alt="" src="${HANG}">`;
+ ${savedOf(F.cat)}
+ <button class="pri" data-a="save" style="position:sticky;bottom:0;flex:none">บันทึก</button></div><img class="hang ${anim?'':'still'}" alt="" src="${HANG}">`;
  if(y)$('.sheet').scrollTop=y;
 }
 function newCat(){
